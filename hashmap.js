@@ -1,65 +1,106 @@
-class HashMap {
-  constructor(loadFactor = 0.8, capacity = 16) {
-    this.loadFactor = loadFactor;
-    this.capacity = capacity;
-    this.buckets = new Array(capacity);
+class Node {
+  constructor(value = null, nextNode = null) {
+    this.value = value;
+    this.nextNode = nextNode;
+  }
+}
+
+class LinkedList {
+  constructor() {
+    this.head = null;
     this.size = 0;
+  }
+
+  append(value) {
+    if (!this.head) {
+      this.head = new Node(value, this.head);
+      this.size++;
+    } else {
+      let current = this.head;
+      while (current.nextNode) {
+        current = current.nextNode;
+      }
+      current.nextNode = new Node(value);
+      this.size++;
+    }
+  }
+}
+
+class HashMap {
+  constructor() {
+    this.capacity = 16;
+    this.loadFactor = 0.8;
+    this.buckets = new Array(this.capacity);
+    this.storedKeys = 0;
   }
 
   hash(key) {
     let hashCode = 0;
+
     const primeNumber = 31;
     for (let i = 0; i < key.length; i++) {
       hashCode = (primeNumber * hashCode + key.charCodeAt(i)) % this.capacity;
     }
+
     return hashCode;
   }
 
   set(key, value) {
     if (typeof key !== "string") {
-      throw new Error("Key type must be a string");
+      return console.error(new Error("Key type must be a string"));
     }
-    let hashedKey = this.hash(key);
+    const hashedKey = this.hash(key);
     if (!this.buckets[hashedKey]) {
-      this.buckets[hashedKey] = [];
+      this.buckets[hashedKey] = new LinkedList();
     }
-    // Check for duplicate key and update value if found
     let bucket = this.buckets[hashedKey];
-    for (let i = 0; i < bucket.length; i++) {
-      if (bucket[i][0] === key) {
-        bucket[i][1] = value;
+    let current = bucket.head;
+    while (current) {
+      if (current.value[0] === key) {
+        current.value[1] = value;
         return;
       }
+      current = current.nextNode;
     }
-    bucket.push([key, value]);
-    this.size ++;
+    bucket.append([key, value]);
+    this.storedKeys++;
   }
 
   get(key) {
-    let hashedKey = this.hash(key);
+    if (typeof key !== "string") {
+      return console.error(new Error("Key type must be a string"));
+    }
+    const hashedKey = this.hash(key);
     if (!this.buckets[hashedKey]) {
       return null;
-    }
-    for (let bucket of this.buckets[hashedKey]) {
-      if (bucket[0] === key) {
-        return bucket[1];
+    } else {
+      let current = this.buckets[hashedKey].head;
+      while (current) {
+        if (current.value[0] === key) {
+          return current.value[1];
+        }
+        current = current.nextNode;
       }
+      return null;
     }
   }
 
   has(key) {
-    let hashedKey = this.hash(key);
-    let bucket = this.buckets[hashedKey];
-    if (!bucket) {
+    if (typeof key !== "string") {
+      return console.error(new Error("Key type must be a string"));
+    }
+    const hashedKey = this.hash(key);
+    if (!this.buckets[hashedKey]) {
       return false;
     }
-    for (let pair of bucket) {
-      if (pair[0] === key) {
+    let current = this.buckets[hashedKey].head;
+    while (current) {
+      if (current.value[0] === key) {
         return true;
       }
+      current = current.nextNode;
     }
     return false;
   }
-
-  
 }
+
