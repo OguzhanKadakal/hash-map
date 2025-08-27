@@ -15,4 +15,10 @@ const test = new HashMap()
  test.set('kite', 'pink')
  test.set('lion', 'golden')
 
- console.log(test.lenght());
+ console.log(test.length());
+ console.log(test.entries());
+console.log(test.get('apple'));
+console.log(test.has('banana'));
+console.log(test.remove('carrot'));
+console.log(test.has('carrot'));
+console.log(test.keys());

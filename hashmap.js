@@ -49,6 +49,9 @@ class HashMap {
     if (typeof key !== "string") {
       return console.error(new Error("Key type must be a string"));
     }
+    if ((this.storedKeys + 1) / this.capacity > this.loadFactor) {
+      this._resize();
+    }
     const hashedKey = this.hash(key);
     if (!this.buckets[hashedKey]) {
       this.buckets[hashedKey] = new LinkedList();
@@ -64,6 +67,23 @@ class HashMap {
     }
     bucket.append([key, value]);
     this.storedKeys++;
+  }
+
+  _resize() {
+    const oldBuckets = this.buckets;
+    this.capacity *= 2;
+    this.buckets = new Array(this.capacity);
+    this.storedKeys = 0;
+    for (let i = 0; i < oldBuckets.length; i++) {
+      let bucket = oldBuckets[i];
+      if (bucket) {
+        let current = bucket.head;
+        while (current) {
+          this.set(current.value[0], current.value[1]);
+          current = current.nextNode;
+        }
+      }
+    }
   }
 
   get(key) {
@@ -174,7 +194,7 @@ class HashMap {
 
   entries() {
     const entriesArr = [];
-    for (let i = 0; i < this.buckets.length; i++){
+    for (let i = 0; i < this.buckets.length; i++) {
       let bucket = this.buckets[i];
       if (bucket) {
         let current = bucket.head;
@@ -185,7 +205,7 @@ class HashMap {
       }
     }
     return entriesArr;
-  }  
+  }
 }
 
 export default HashMap;
