@@ -29,7 +29,7 @@ class LinkedList {
 class HashMap {
   constructor() {
     this.capacity = 16;
-    this.loadFactor = 0.8;
+    this.loadFactor = 0.75;
     this.buckets = new Array(this.capacity);
     this.storedKeys = 0;
   }
@@ -102,5 +102,90 @@ class HashMap {
     }
     return false;
   }
+
+  remove(key) {
+    if (typeof key !== "string") {
+      return console.error(new Error("Key type must be a string"));
+    }
+    const hashedKey = this.hash(key);
+    if (!this.buckets[hashedKey]) {
+      return false;
+    }
+    let bucket = this.buckets[hashedKey];
+    let current = bucket.head;
+    let prev = null;
+    while (current) {
+      if (current.value[0] === key) {
+        if (prev === null) {
+          bucket.head = current.nextNode;
+        } else {
+          prev.nextNode = current.nextNode;
+        }
+        bucket.size--;
+        this.storedKeys--;
+        return true;
+      }
+      prev = current;
+      current = current.nextNode;
+    }
+    return false;
+  }
+
+  length() {
+    return this.storedKeys;
+  }
+
+  clear() {
+    this.capacity = 16;
+    this.loadFactor = 0.8;
+    this.buckets = new Array(this.capacity);
+    this.storedKeys = 0;
+  }
+
+  keys() {
+    const keysArr = [];
+    for (let i = 0; i < this.buckets.length; i++) {
+      let bucket = this.buckets[i];
+      if (bucket) {
+        let current = bucket.head;
+        while (current) {
+          keysArr.push(current.value[0]);
+          current = current.nextNode;
+        }
+      }
+    }
+    return keysArr;
+  }
+
+  values() {
+    const valuesArr = [];
+    for (let i = 0; i < this.buckets.length; i++) {
+      let bucket = this.buckets[i];
+      if (bucket) {
+        let current = bucket.head;
+        while (current) {
+          valuesArr.push(current.value[1]);
+          current = current.nextNode;
+        }
+      }
+    }
+    return keysArr;
+  }
+
+  entries() {
+    const entriesArr = [];
+    for (let i = 0; i < this.buckets.length; i++){
+      let bucket = this.buckets[i];
+      if (bucket) {
+        let current = bucket.head;
+        while (current) {
+          entriesArr.push(current.value);
+          current = current.nextNode;
+        }
+      }
+    }
+    return entriesArr;
+  }  
 }
 
+export default HashMap;
